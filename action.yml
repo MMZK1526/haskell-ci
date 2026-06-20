@@ -1,0 +1,47 @@
+name: 'Setup Haskell'
+description: 'Sets up GHC and Cabal via haskell-actions/setup with filesystem-guarded GHCup caching'
+inputs:
+  ghc-version:
+    description: 'GHC version to install'
+    required: true
+  cabal-version:
+    description: 'Cabal version to install'
+    required: false
+    default: 'latest'
+runs:
+  using: composite
+  steps:
+    - name: Restore GHCup cache
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          /usr/local/.ghcup/ghc
+          /usr/local/.ghcup/cabal
+          /usr/local/.ghcup/bin
+        key: ${{ runner.os }}-ghcup-${{ inputs.ghc-version }}-v2
+
+    - name: Check GHCup cache hit
+      id: ghcup-hit
+      shell: bash
+      run: |
+        if [ -d "/usr/local/.ghcup/ghc/${{ inputs.ghc-version }}" ]; then
+          echo "hit=true" >> $GITHUB_OUTPUT
+        else
+          echo "hit=false" >> $GITHUB_OUTPUT
+        fi
+
+    - name: Set up GHC
+      uses: haskell-actions/setup@v2
+      with:
+        ghc-version: ${{ inputs.ghc-version }}
+        cabal-version: ${{ inputs.cabal-version }}
+
+    - name: Save GHCup cache
+      if: steps.ghcup-hit.outputs.hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: |
+          /usr/local/.ghcup/ghc
+          /usr/local/.ghcup/cabal
+          /usr/local/.ghcup/bin
+        key: ${{ runner.os }}-ghcup-${{ inputs.ghc-version }}-v2
