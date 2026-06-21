@@ -1,5 +1,5 @@
 name: 'Setup Haskell'
-description: 'Sets up GHC and Cabal via haskell-actions/setup with filesystem-guarded GHCup caching'
+description: 'Sets up GHC and Cabal via haskell-actions/setup with filesystem-guarded GHCup caching and Cabal store caching'
 inputs:
   ghc-version:
     description: 'GHC version to install'
@@ -57,3 +57,11 @@ runs:
           ${{ steps.ghcup-home.outputs.path }}/cabal
           ${{ steps.ghcup-home.outputs.path }}/bin
         key: ${{ runner.os }}-ghcup-${{ inputs.ghc-version }}-v2
+
+    - name: Cache Cabal store
+      uses: actions/cache@v4
+      with:
+        path: ~/.cabal/store
+        key: ${{ runner.os }}-ghc-${{ inputs.ghc-version }}-${{ hashFiles('**/*.cabal', '**/cabal.project') }}
+        restore-keys: |
+          ${{ runner.os }}-ghc-${{ inputs.ghc-version }}-
