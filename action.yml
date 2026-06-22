@@ -61,7 +61,9 @@ runs:
     - name: Cache Cabal store
       uses: actions/cache@v4
       with:
-        path: ~/.cabal/store
+        path: |
+          ~/.cabal/packages
+          ~/.cabal/store
         key: ${{ runner.os }}-ghc-${{ inputs.ghc-version }}-${{ hashFiles('**/*.cabal', '**/cabal.project') }}
         restore-keys: |
           ${{ runner.os }}-ghc-${{ inputs.ghc-version }}-
